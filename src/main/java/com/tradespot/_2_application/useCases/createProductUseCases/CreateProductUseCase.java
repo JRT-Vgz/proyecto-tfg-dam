@@ -16,15 +16,19 @@ public class CreateProductUseCase {
     }
 
     public void execute(CreateProductDTO createProductDto) {
-        boolean dtoValid = productDtoValidator.validateProductDTO(createProductDto);
+        boolean dtoValid = productDtoValidator.validateDTO(createProductDto);
         if (!dtoValid) {
             throw new IllegalArgumentException("No se han introducido los datos del anuncio correctamente");
         }
 
         Product product = new Product();
         product.setName(createProductDto.name());
-        product.setDescription((createProductDto.description()));
+        product.setDescription(createProductDto.description());
         product.setPrice(createProductDto.price());
+        product.setCategory(createProductDto.category());
+        product.setCondition(createProductDto.condition());
+        product.setImageUrls(createProductDto.imageUrls());
+        product.configureShipping(createProductDto.shippingAvailable(), createProductDto.shippingWeight());
 
         productRepository.add(product);
     }
