@@ -99,6 +99,46 @@ class TestProduct {
         assertNotNull(product.getCreatedAt());
     }
 
+    @Test
+    void shouldReconstructSoldAndReservedProducts_WithoutTriggeringPriceLock() {
+        LocalDateTime createdAt = LocalDateTime.of(2026, 12, 13, 10, 0);
+
+        Product soldProduct = assertDoesNotThrow(() -> new Product(
+                10L,
+                ProductStatus.SOLD,
+                "Cámara réflex",
+                "Con objetivo 50mm",
+                320.00,
+                ProductCondition.LIKE_NEW,
+                ProductCategory.TECHNOLOGY_AND_ELECTRONICS,
+                List.of(),
+                false,
+                null,
+                Set.of(),
+                createdAt
+        ));
+
+        Product reservedProduct = assertDoesNotThrow(() -> new Product(
+                11L,
+                ProductStatus.RESERVED,
+                "Bicicleta de carretera",
+                "Talla M",
+                450.00,
+                ProductCondition.GOOD,
+                ProductCategory.SPORTS_AND_LEISURE,
+                List.of(),
+                true,
+                ShippingWeight.FROM_10_TO_20_KG,
+                Set.of(Marketplace.WALLAPOP),
+                createdAt
+        ));
+
+        assertEquals(ProductStatus.SOLD, soldProduct.getStatus());
+        assertEquals(320.00, soldProduct.getPrice());
+        assertEquals(ProductStatus.RESERVED, reservedProduct.getStatus());
+        assertEquals(450.00, reservedProduct.getPrice());
+    }
+
     // --- VALIDACIONES DE NOMBRE ---
 
     @Test
@@ -208,6 +248,14 @@ class TestProduct {
         assertThrows(IllegalStateException.class, () ->
                 new Product(1L, ProductStatus.DRAFT, "Fontanero", "Servicios", 30.0,
                         ProductCondition.GOOD, ProductCategory.SERVICES, null, false, null, null, null));
+    }
+
+    @Test
+    void shouldThrowException_WhenPhysicalCategoryReceivesNullCondition() {
+        Product product = new Product();
+        product.setCategory(ProductCategory.TECHNOLOGY_AND_ELECTRONICS);
+
+        assertThrows(IllegalArgumentException.class, () -> product.setCondition(null));
     }
 
     @Test
@@ -383,5 +431,43 @@ class TestProduct {
 
         assertThrows(UnsupportedOperationException.class, () -> product.getImageUrls().add("foto2.png"));
         assertThrows(UnsupportedOperationException.class, () -> product.getPublishedPlatforms().clear());
+    }
+
+    // --- IDENTIDAD DE ENTIDAD (ID, EQUALS Y HASHCODE) ---
+
+    @Test
+    void shouldAllowSettingIdOnlyOnce_WhenIdIsNull() {
+        Product product = new Product();
+        assertNull(product.getId());
+
+        product.setId(42L);
+        assertEquals(42L, product.getId());
+
+        assertThrows(IllegalStateException.class, () -> product.setId(99L));
+    }
+
+    @Test
+    void shouldEvaluateEqualityBasedOnlyOnNonNullId() {
+        Product unsavedA = new Product();
+        unsavedA.setName("Producto A");
+        Product unsavedB = new Product();
+        unsavedB.setName("Producto A");
+
+        // Dos productos sin ID (null) nunca son iguales
+        assertNotEquals(unsavedA, unsavedB);
+
+        // Dos instancias con el mismo ID son iguales aunque cambien otros atributos
+        unsavedA.setId(1L);
+        unsavedB.setId(1L);
+        unsavedB.setName("Producto modificado");
+        unsavedB.setPrice(999.0);
+
+        assertEquals(unsavedA, unsavedB);
+        assertEquals(unsavedA.hashCode(), unsavedB.hashCode());
+
+        // Distinto ID implica distinta entidad
+        Product differentId = new Product();
+        differentId.setId(2L);
+        assertNotEquals(unsavedA, differentId);
     }
 }

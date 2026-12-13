@@ -1,4 +1,4 @@
-package com.tradespot._3_interface_adapters.validators;
+package com.tradespot._3_interface_adapters.validators.dtoValidators;
 
 import com.tradespot._2_application.DTOs.CreateProductDTO;
 import com.tradespot._2_application.interfaces.IDtoValidator;

@@ -6,17 +6,17 @@ import com.tradespot._1_domain.enums.ProductCondition;
 import com.tradespot._1_domain.enums.ShippingWeight;
 import com.tradespot._2_application.DTOs.CreateProductDTO;
 import com.tradespot._2_application.interfaces.IDtoValidator;
+import com.tradespot._2_application.interfaces.IMapper;
 import com.tradespot._2_application.interfaces.IRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,6 +27,9 @@ class TestCreateProductUseCase {
 
     @Mock
     private IRepository<Product> productRepository;
+
+    @Mock
+    private IMapper<CreateProductDTO, Product> productMapper;
 
     @InjectMocks
     private CreateProductUseCase useCase;
@@ -43,22 +46,24 @@ class TestCreateProductUseCase {
                 true,
                 ShippingWeight.FROM_10_TO_20_KG
         );
+
+        Product mappedProduct = new Product();
+        mappedProduct.setName("Bicicleta");
+        mappedProduct.setDescription("Como nueva");
+        mappedProduct.setPrice(150.0);
+        mappedProduct.setCategory(ProductCategory.SPORTS_AND_LEISURE);
+        mappedProduct.setCondition(ProductCondition.LIKE_NEW);
+        mappedProduct.setImageUrls(List.of("bici1.jpg", "bici2.jpg"));
+        mappedProduct.configureShipping(true, ShippingWeight.FROM_10_TO_20_KG);
+
         when(productDtoValidator.validateDTO(dto)).thenReturn(true);
+        when(productMapper.map(dto)).thenReturn(mappedProduct);
 
         useCase.execute(dto);
 
-        ArgumentCaptor<Product> productCaptor = ArgumentCaptor.forClass(Product.class);
-        verify(productRepository, times(1)).add(productCaptor.capture());
-
-        Product savedProduct = productCaptor.getValue();
-        assertEquals("Bicicleta", savedProduct.getName());
-        assertEquals("Como nueva", savedProduct.getDescription());
-        assertEquals(150.0, savedProduct.getPrice());
-        assertEquals(ProductCondition.LIKE_NEW, savedProduct.getCondition());
-        assertEquals(ProductCategory.SPORTS_AND_LEISURE, savedProduct.getCategory());
-        assertEquals(List.of("bici1.jpg", "bici2.jpg"), savedProduct.getImageUrls());
-        assertTrue(savedProduct.isShippingAvailable());
-        assertEquals(ShippingWeight.FROM_10_TO_20_KG, savedProduct.getShippingWeight());
+        verify(productDtoValidator, times(1)).validateDTO(dto);
+        verify(productMapper, times(1)).map(dto);
+        verify(productRepository, times(1)).add(mappedProduct);
     }
 
     @Test
@@ -77,6 +82,7 @@ class TestCreateProductUseCase {
 
         assertThrows(IllegalArgumentException.class, () -> useCase.execute(dto));
 
+        verify(productMapper, never()).map(any());
         verify(productRepository, never()).add(any());
     }
 }

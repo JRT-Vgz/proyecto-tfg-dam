@@ -4,7 +4,6 @@ import com.tradespot._1_domain.enums.ProductCategory;
 import com.tradespot._1_domain.enums.ProductCondition;
 import com.tradespot._1_domain.enums.ShippingWeight;
 import com.tradespot._2_application.DTOs.CreateProductDTO;
-import com.tradespot._3_interface_adapters.validators.CreateProductDtoValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

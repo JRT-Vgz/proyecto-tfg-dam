@@ -1,42 +1,24 @@
 package com.tradespot._1_domain.entities;
 
 import com.tradespot._1_domain.enums.*;
-import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
-@Getter
-@Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Product {
 
-    @EqualsAndHashCode.Include
     private Long id;
-
-    @Setter(AccessLevel.NONE)
-    private ProductStatus status;
+    private ProductStatus status; // No setter
     private String name;
     private String description;
     private double price;
     private ProductCondition condition;
     private ProductCategory category;
     private List<String> imageUrls;
-
-    @Setter(AccessLevel.NONE)
-    private boolean shippingAvailable;
-
-    @Setter(AccessLevel.NONE)
-    private ShippingWeight shippingWeight;
-
-    @Setter(AccessLevel.NONE)
-    private Set<Marketplace> publishedPlatforms;
-
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime createdAt;
+    private boolean shippingAvailable;  // No setter
+    private ShippingWeight shippingWeight;  // No setter
+    private Set<Marketplace> publishedPlatforms;  // No setter
+    private LocalDateTime createdAt;  // No setter
 
     public Product() {
         this.status = ProductStatus.DRAFT;
@@ -60,7 +42,6 @@ public class Product {
                    Set<Marketplace> publishedPlatforms,
                    LocalDateTime createdAt) {
         this.id = id;
-        this.status = status != null ? status : ProductStatus.DRAFT;
         setName(name);
         setDescription(description);
         setPrice(price);
@@ -70,6 +51,7 @@ public class Product {
         configureShipping(shippingAvailable, shippingWeight);
         this.publishedPlatforms = publishedPlatforms != null ? new HashSet<>(publishedPlatforms) : new HashSet<>();
         this.createdAt = createdAt != null ? createdAt : LocalDateTime.now();
+        this.status = status != null ? status : ProductStatus.DRAFT;
     }
 
     public void setName(String name) {
@@ -124,6 +106,11 @@ public class Product {
             this.condition = null;
             return;
         }
+
+        if (condition == null) {
+            throw new IllegalArgumentException("Un producto de categoría física debe tener un estado de conservación.");
+        }
+
         this.condition = condition;
     }
 
@@ -224,5 +211,44 @@ public class Product {
 
     public Set<Marketplace> getPublishedPlatforms() {
         return Collections.unmodifiableSet(this.publishedPlatforms);
+    }
+
+    public void setId(Long id) {
+        if (this.id != null) {
+            throw new IllegalStateException("No se puede modificar el identificador de un producto que ya tiene ID asignado.");
+        }
+        this.id = id;
+    }
+
+    public Long getId() { return id; }
+
+    public ProductStatus getStatus() { return status; }
+
+    public String getName() { return name; }
+
+    public String getDescription() { return description; }
+
+    public double getPrice() { return price; }
+
+    public ProductCondition getCondition() { return condition; }
+
+    public ProductCategory getCategory() { return category; }
+
+    public boolean isShippingAvailable() { return shippingAvailable; }
+
+    public ShippingWeight getShippingWeight() { return shippingWeight; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Product product)) return false;
+        return this.id != null && Objects.equals(this.id, product.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(this.id);
     }
 }
