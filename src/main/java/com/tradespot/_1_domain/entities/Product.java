@@ -157,6 +157,17 @@ public class Product {
         this.status = ProductStatus.PUBLISHED;
     }
 
+    public void publishToAll(Set<Marketplace> marketplaces) {
+        if (marketplaces == null || marketplaces.isEmpty()) {
+            throw new IllegalArgumentException("Debes indicar al menos un marketplace para publicar.");
+        }
+        for (Marketplace marketplace : marketplaces) {
+            if (!this.publishedPlatforms.contains(marketplace)) {
+                publishTo(marketplace);
+            }
+        }
+    }
+
     public void unpublishFrom(Marketplace marketplace) {
         if (marketplace == null) {
             throw new IllegalArgumentException("Se ha intentado quitar el producto " + name + " de una marketplace nulo.");

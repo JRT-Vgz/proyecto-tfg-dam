@@ -4,7 +4,7 @@ import com.tradespot._1_domain.enums.ProductCategory;
 import com.tradespot._1_domain.enums.ProductCondition;
 import com.tradespot._1_domain.enums.ShippingWeight;
 import com.tradespot._2_application.DTOs.CreateProductDTO;
-import com.tradespot._2_application.useCases.createProductUseCases.CreateProductUseCase;
+import com.tradespot._2_application.useCases.productUseCases.CreateProductUseCase;
 import com.tradespot._3_interface_adapters.mappers.dtoMappers.CreateProductDtoMapper;
 import com.tradespot._3_interface_adapters.mappers.persistenceMappers.ProductPersistenceMapper;
 import com.tradespot._3_interface_adapters.persistence.hibernate.HibernateUtil;

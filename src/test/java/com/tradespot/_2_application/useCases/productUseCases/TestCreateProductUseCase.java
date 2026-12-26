@@ -1,4 +1,4 @@
-package com.tradespot._2_application.useCases.createProductUseCases;
+package com.tradespot._2_application.useCases.productUseCases;
 
 import com.tradespot._1_domain.entities.Product;
 import com.tradespot._1_domain.enums.ProductCategory;
